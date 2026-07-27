@@ -1,8 +1,8 @@
 import streamlit as st
 from src.chatbotComponents.ui.streamlitui.uiLoader import LoadStreamlitUI
-# from src.chatbotComponents.LLMS.groqllm import GroqLLM
-# from src.chatbotComponents.graph.graph_builder import GraphBuilder
-# from src.chatbotComponents.ui.streamlitui.display_result import DisplayResultStreamlit
+from src.chatbotComponents.LLMS.groqmodel import GroqLLM
+from src.chatbotComponents.graph.graph_builder import graphBuilder
+from src.chatbotComponents.ui.streamlitui.display_result import DisplayResultStreamlit
 
 def load_langgraph_agenticai_app():
     """
@@ -13,7 +13,7 @@ def load_langgraph_agenticai_app():
 
     """
 
-    ##Load UI
+
     ui=LoadStreamlitUI()
     user_input=ui.load_streamlit_ui()
 
@@ -22,5 +22,32 @@ def load_langgraph_agenticai_app():
         return
     
     user_message = st.chat_input("Enter your message:")
+
+    if user_message:
+        try:
+            llm_config=GroqLLM(userInput=user_input)
+            llm_model=llm_config.get_llm_model()
+
+            if not llm_model:
+                st.error("Failed to load LLM model. Please check your configuration and try again.")
+                return
+
+            useCase=user_input.get("selected_usecase")    
+
+            graph=graphBuilder(model=llm_model)
+            try:
+                compiled_graph = graph.setup(usecase=useCase)
+                if compiled_graph is None:
+                    st.error("Usecase not supported or graph failed to build.")
+                    return
+                
+                display=DisplayResultStreamlit(usecase=useCase, graph=compiled_graph, user_message=user_message)
+                display.display_result_on_ui()
+
+            except Exception as e:
+                st.error(f"Error during graph execution: {str(e)}")
+    
+        except Exception as e:
+            st.error(f"Error initializing components: {str(e)}")
 
     
