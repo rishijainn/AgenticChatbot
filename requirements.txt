@@ -1,0 +1,9 @@
+langchain
+langgraph
+langchain-ollama
+langchain_groq
+langchain_core
+langchain_community
+faiss-cpu
+tavily-python
+streamlit
