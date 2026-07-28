@@ -4,6 +4,7 @@ from src.chatbotComponents.nodes.basicChatbotNode import BasicChatbotNode
 from src.chatbotComponents.nodes.chatbot_with_webSearch import ChatbotWithWebSearchNode
 from langgraph.prebuilt import ToolNode,tools_condition
 from src.chatbotComponents.tools.searchTool import get_tools,create_tool_node
+from src.chatbotComponents.nodes.ai_news_node import AINewsNode
 
 
 class graphBuilder:
@@ -35,13 +36,34 @@ class graphBuilder:
         self.graph_builder.add_edge("chatbot_with_web_search",END)
         return self.graph_builder.compile()
 
+    def ai_news_builder_graph(self):
+
+        ai_news_node=AINewsNode(self.model)
+
+        ## added the nodes
+
+        self.graph_builder.add_node("fetch_news",ai_news_node.fetch_news)
+        self.graph_builder.add_node("summarize_news",ai_news_node.summarize_news)
+        self.graph_builder.add_node("save_result",ai_news_node.save_result)
+
+        #added the edges
+
+        self.graph_builder.set_entry_point("fetch_news")
+        self.graph_builder.add_edge("fetch_news","summarize_news")
+        self.graph_builder.add_edge("summarize_news","save_result")
+        self.graph_builder.add_edge("save_result", END)
+        return self.graph_builder.compile()
+
+
 
     def setup(self ,usecase:str):
         """choose the functiona s per the usecase"""
         if usecase=="Basic Chatbot":
             return self.BuildGraph()
         if usecase=="Chatbot with Web":
-            return self.BuildChatbotWithWebSearchGraph()    
+            return self.BuildChatbotWithWebSearchGraph()
+        if usecase=="AI News Bot":
+            return self.ai_news_builder_graph()         
 
     
         
